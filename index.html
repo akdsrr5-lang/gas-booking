@@ -590,7 +590,7 @@ function checkPin(){
   if(!v) return;
   var err=q("pinErr"); if(err) err.textContent="確認中…";
   adminLoad(v).then(function(ok){
-    if(ok){try{sessionStorage.setItem("gasAdminPass",v);}catch(e){}state.showPin=false;state.isAdmin=true;state.tab="admin";render();}
+    if(ok){try{localStorage.setItem("gasAdminPass",v);localStorage.setItem("gasAdminPassAt",String(Date.now()));}catch(e){}state.showPin=false;state.isAdmin=true;state.tab="admin";render();}
     else{var e2=q("pinErr");if(e2)e2.textContent="合言葉が正しくありません";var inp=q("pinIn");if(inp){inp.value="";inp.focus();}}
   });
 }
@@ -647,8 +647,9 @@ function applyBooked(d){
         render();
 }
 function fetchBookedFromGAS(){
-  var saved="";try{saved=sessionStorage.getItem("gasAdminPass")||"";}catch(e){}
-  if(saved){adminLoad(saved).then(function(ok){if(ok){state.isAdmin=true;render();}else{try{sessionStorage.removeItem("gasAdminPass");}catch(e){}}});return;}
+  // ログインから1時間はこの端末で合言葉を覚えておく
+  var saved="";try{if(Date.now()-Number(localStorage.getItem("gasAdminPassAt")||0)>3600000){localStorage.removeItem("gasAdminPass");localStorage.removeItem("gasAdminPassAt");}saved=localStorage.getItem("gasAdminPass")||"";}catch(e){}
+  if(saved){adminLoad(saved).then(function(ok){if(ok){state.isAdmin=true;render();}else{try{localStorage.removeItem("gasAdminPass");}catch(e){}}});return;}
   fetch(GAS_URL+"?t="+Date.now())
     .then(function(r){return r.json();})
     .then(function(d){ if(d.status==="ok"&&d.booked) applyBooked(d); })
