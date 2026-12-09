@@ -126,7 +126,7 @@ body{font-family:-apple-system,"Hiragino Sans","Yu Gothic",sans-serif;background
 <body>
 <div id="app"></div>
 <script>
-var ADMIN_PIN="1234";
+
 var SLOTS=["09:00","10:00","11:00","12:00","13:00","14:00","15:00","16:00"];
 var DAYS=["日","月","火","水","木","金","土"];
 var PAYMENT_OPTIONS=["ゆうちょ銀行","福岡銀行","福岡ひびき信用金庫","西日本シティ銀行","北九州農協","郵便払込用紙(毎月検針票と一緒)"];
@@ -453,7 +453,7 @@ function buildAddModal(){
 function buildPinModal(){
   return '<div class="overlay" id="pinOverlay"><div class="modal" id="pinModal">'+
     '<h2>🔒 管理者ログイン</h2><p>PINコードを入力してください</p>'+
-    '<input class="pin-in" type="password" maxlength="4" placeholder="••••" id="pinIn" autocomplete="off">'+
+    '<input class="pin-in" type="password" placeholder="合言葉" id="pinIn" autocomplete="off">'+
     '<div class="pin-err" id="pinErr"></div>'+
     '<div class="modal-btns"><button class="btn-sm" id="pinCancel" style="background:#f1f5f9;color:#475569">キャンセル</button>'+
     '<button class="btn-sm" id="pinOk" style="background:linear-gradient(135deg,#1a3a5c,#2563a8);color:#fff">ログイン</button></div></div></div>';
@@ -584,10 +584,24 @@ function syncSubmit(){
   var btn=q("submitBtn");
   if(btn) btn.disabled=!isFormValid()||state.submitting;
 }
+// 管理者ログイン：合言葉をGASに送り、正しければ予約の中身を受け取る
 function checkPin(){
   var v=q("pinIn")?q("pinIn").value:"";
-  if(v===ADMIN_PIN){state.showPin=false;state.isAdmin=true;state.tab="admin";render();}
-  else{var err=q("pinErr");if(err)err.textContent="PINが正しくありません";var inp=q("pinIn");if(inp){inp.value="";inp.focus();}}
+  if(!v) return;
+  var err=q("pinErr"); if(err) err.textContent="確認中…";
+  adminLoad(v).then(function(ok){
+    if(ok){try{sessionStorage.setItem("gasAdminPass",v);}catch(e){}state.showPin=false;state.isAdmin=true;state.tab="admin";render();}
+    else{var e2=q("pinErr");if(e2)e2.textContent="合言葉が正しくありません";var inp=q("pinIn");if(inp){inp.value="";inp.focus();}}
+  });
+}
+function adminLoad(pass){
+  return fetch(GAS_URL,{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({action:"admin_load",pass:pass})})
+    .then(function(r){return r.json();})
+    .then(function(d){
+      if(d.status!=="ok"||!d.booked) return false;
+      applyBooked(d); return true;
+    })
+    .catch(function(e){console.log("GAS取得エラー",e);return false;});
 }
 var GAS_URL="https://script.google.com/macros/s/AKfycbxDKAQG1y1tlYUmV2YchsK-qxLE7z8bBR5Mv5Gf3AVvEM1RnVBsaR9sNwl146r_2uL6xw/exec";
 
@@ -613,13 +627,11 @@ function submitBooking(){
 }
 
 state.blocked=loadLS(SK_BLK);
-state.bookings=loadLS(SK_BK);
+// 以前この端末に保存されていた予約の中身（個人情報）を消す
+try{localStorage.removeItem(SK_BK);}catch(e){}
+state.bookings={};
 
-function fetchBookedFromGAS(){
-  fetch(GAS_URL+"?t="+Date.now())
-    .then(function(r){return r.json();})
-    .then(function(d){
-      if(d.status==="ok"&&d.booked){
+function applyBooked(d){
         var newBookings={};
         Object.keys(d.booked).forEach(function(date){
           newBookings[date]={};
@@ -632,10 +644,14 @@ function fetchBookedFromGAS(){
           });
         });
         state.bookings=newBookings;
-        saveLS(SK_BK,state.bookings);
         render();
-      }
-    })
+}
+function fetchBookedFromGAS(){
+  var saved="";try{saved=sessionStorage.getItem("gasAdminPass")||"";}catch(e){}
+  if(saved){adminLoad(saved).then(function(ok){if(ok){state.isAdmin=true;render();}else{try{sessionStorage.removeItem("gasAdminPass");}catch(e){}}});return;}
+  fetch(GAS_URL+"?t="+Date.now())
+    .then(function(r){return r.json();})
+    .then(function(d){ if(d.status==="ok"&&d.booked) applyBooked(d); })
     .catch(function(e){console.log("GAS取得エラー",e);});
 }
 
