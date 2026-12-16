@@ -194,7 +194,7 @@ function slotBooked(ds,t){var b=(state.bookings[ds]||{})[t];if(!b) return false;
 function isFormValid(){
   var f=state.form;
   if(!f.name||!f.phone||!f.address) return false;
-  if(f.noAttend) return isMobile(f.phone)&&!!f.newAddress.trim()&&!!f.billing&&f.noAttendAgreed;
+  if(f.noAttend) return isMobile(f.phone)&&!!f.newAddress.trim()&&f.noAttendAgreed;
   if(f.type==="閉栓") return true;
   if(!f.ownership) return false;
   if(f.ownership==="賃貸"&&!f.depositAgreed) return false;
@@ -260,8 +260,6 @@ function buildCustomer(){
     html+='<div class="fg"><label class="fl">アパート・マンション名</label><input class="fi" id="fBuilding" placeholder="○○マンション 101号室" value="'+esc(f.building)+'"></div>';
     if(f.noAttend){
       html+='<div class="fg"><label class="fl">新しいご住所（転居先） <span>*</span></label><input class="fi" id="fNewAddr" placeholder="〒000-0000 ○○県○○市○○ 1-2-3" value="'+esc(f.newAddress)+'"></div>';
-      html+='<div class="fg"><label class="fl">最終請求書の受け取り方法 <span>*</span></label><select class="fi" id="fBilling"><option value="">選択してください</option>'+
-        ['郵送（新しいご住所へ）','Web'].map(function(o){return'<option value="'+o+'" '+(f.billing===o?"selected":"")+'>'+o+'</option>';}).join("")+'</select></div>';
       html+='<div class="fg"><div class="deposit-box"><p class="deposit-text">立ち会いなしで閉栓いたします。最終のご請求は、請求書の郵送またはWebでお送りします。<strong>閉栓日までにお支払いが確認でき次第、現金書留でお送りします。</strong></p></div>'+
         '<label class="check-label '+(f.noAttendAgreed?"checked":"")+'"><input type="checkbox" id="fNaAgree" '+(f.noAttendAgreed?"checked":"")+'><div class="check-box">'+(f.noAttendAgreed?"✓":"")+'</div><span class="check-text">上記の内容に同意します</span></label></div>';
     }
@@ -308,9 +306,9 @@ function buildSuccess(){
     (f.type!=="閉栓"?'<div class="sum-row"><span class="sum-l">住居種別</span><span class="sum-v">'+esc(f.ownership)+'</span></div>':'')+
     (f.type==="開栓"?'<div class="sum-row"><span class="sum-l">お支払い</span><span class="sum-v">'+esc(f.payment)+'</span></div>':'')+
     (f.notes?'<div class="sum-row"><span class="sum-l">備考</span><span class="sum-v">'+esc(f.notes)+'</span></div>':'')+
-    (f.noAttend?'<div class="sum-row"><span class="sum-l">立ち会い</span><span class="sum-v">不要</span></div><div class="sum-row"><span class="sum-l">新しいご住所</span><span class="sum-v">'+esc(f.newAddress)+'</span></div><div class="sum-row"><span class="sum-l">最終請求書</span><span class="sum-v">'+esc(f.billing)+'</span></div>':'')+
+    (f.noAttend?'<div class="sum-row"><span class="sum-l">立ち会い</span><span class="sum-v">不要</span></div><div class="sum-row"><span class="sum-l">新しいご住所</span><span class="sum-v">'+esc(f.newAddress)+'</span></div>':'')+
     '</div>'+
-    (f.noAttend?'<div class="notice" style="background:#eff6ff;border-left:4px solid #1a3a5c;color:#1a3a5c;margin-top:12px;">🚪 立ち会いなしで閉栓いたします。最終のご請求は'+esc(f.billing)+'でお送りします。閉栓日までにお支払いが確認でき次第、現金書留でお送りします。</div>':'')+
+    (f.noAttend?'<div class="notice" style="background:#eff6ff;border-left:4px solid #1a3a5c;color:#1a3a5c;margin-top:12px;">🚪 立ち会いなしで閉栓いたします。最終のご請求は、請求書の郵送またはWebでお送りします。閉栓日までにお支払いが確認でき次第、現金書留でお送りします。</div>':'')+
     (f.type==="閉栓"&&!f.noAttend?'<div class="notice" style="background:#fff7e6;border-left:4px solid #f59e0b;color:#92400e;margin-top:12px;">⚠️ ガスの閉栓時に、お客様のお立合いが不要な場合がございます。<br>その場合は、当社よりご連絡いたします。</div>':'')+
     '<div class="notice grn">📞 変更・キャンセルはお電話にてご連絡ください。</div>'+
     '<div style="height:14px"></div><button class="btn btn-o" id="resetBtn">最初に戻る</button></div></div>';
@@ -348,7 +346,7 @@ function buildAdmin(){
           '<div class="bk-note">🏠 '+esc(bk.ownership)+'</div>'+
           (bk.payment?'<div class="bk-note">💳 '+esc(bk.payment)+'</div>':'')+
           (bk.notes?'<div class="bk-note">💬 '+esc(bk.notes)+'</div>':'')+
-          (bk.noAttend?'<div class="bk-note" style="color:#1a3a5c;font-weight:700">🚪 立会不要／新住所：'+esc(bk.newAddress)+'／請求書：'+esc(bk.billing)+'</div>':'')+
+          (bk.noAttend?'<div class="bk-note" style="color:#1a3a5c;font-weight:700">🚪 立会不要／新住所：'+esc(bk.newAddress)+(bk.billing?'／請求書：'+esc(bk.billing):'')+'</div>':'')+
           '<div class="bk-id">受付No: '+bk.id+'</div>'+
           '<div class="bk-actions">'+
           '<button class="bk-btn bk-btn-edit" data-edit-date="'+ds+'" data-edit-time="'+t+'">✏️ 編集</button>'+
@@ -505,7 +503,6 @@ function bindEvents(){
   q("fNoAttend")&&q("fNoAttend").addEventListener("change",function(e){var f=state.form;f.noAttend=e.target.checked;if(f.noAttend)f.type="閉栓";
     if(state.selDate&&state.selTime&&(slotBooked(fmt(state.selDate),state.selTime)||isAutoBlocked(fmt(state.selDate),state.selTime))){state.selTime=null;state.step=2;}render();});
   q("fNewAddr")&&q("fNewAddr").addEventListener("input",function(e){state.form.newAddress=e.target.value;syncSubmit();});
-  q("fBilling")&&q("fBilling").addEventListener("change",function(e){state.form.billing=e.target.value;syncSubmit();});
   q("fNaAgree")&&q("fNaAgree").addEventListener("change",function(e){state.form.noAttendAgreed=e.target.checked;syncSubmit();render();});
   q("fPhone")&&state.form.noAttend&&q("fPhone").addEventListener("blur",function(){var er=q("phoneErr");if(er)er.textContent=state.form.phone&&!isMobile(state.form.phone)?"携帯電話の番号（070・080・090）をご記入ください":"";});
   q("fType")&&q("fType").addEventListener("change",function(e){state.form.type=e.target.value;render();});
@@ -643,7 +640,7 @@ function submitBooking(){
     id:id,date:ds,time:state.selTime,name:f.name,phone:f.phone,type:f.type,
     address:f.address,building:f.building||"",ownership:f.ownership,
     payment:f.payment||"",notes:f.notes||"",createdAt:new Date().toISOString(),
-    noAttend:!!f.noAttend,newAddress:f.noAttend?f.newAddress:"",billing:f.noAttend?f.billing:""
+    noAttend:!!f.noAttend,newAddress:f.noAttend?f.newAddress:"",billing:f.noAttend?"郵送またはWeb":""
   };
   fetch(GAS_URL,{
     method:"POST",mode:"no-cors",
