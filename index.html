@@ -229,7 +229,7 @@ function buildCustomer(){
   var fa=state.form;
   html+='<div class="na-box'+(fa.noAttend?' on':'')+'"><label class="check-label '+(fa.noAttend?"checked":"")+'" style="background:transparent;border:0;padding:0"><input type="checkbox" id="fNoAttend" '+(fa.noAttend?"checked":"")+'>'+
     '<div class="check-box">'+(fa.noAttend?"✓":"")+'</div><span class="check-text"><b>閉栓（ガスの停止）で、立ち会いなしを希望する</b></span></label>'+
-    '<ul><li>閉栓のお申し込みのみ</li><li>携帯電話の番号をご記入ください</li><li>新しいご住所（転居先）をご記入ください</li><li>最終のご請求は、請求書の郵送またはWebでお送りします</li><li>閉栓日までにお支払いが確認でき次第、現金書留でお送りします</li></ul>'+
+    '<ul><li>閉栓のお申し込みのみ</li><li>携帯電話の番号をご記入ください</li><li>新しいご住所（転居先）をご記入ください</li><li>最終のご請求は、請求書の郵送またはWebでお送りします</li><li>保証金をお預かりしている場合は、閉栓日までのお支払いが確認でき次第、保証金を現金書留でご返金します</li></ul>'+
     (fa.noAttend?'<div style="font-size:12px;color:#1a3a5c;margin-top:6px;font-weight:600">✓ 立ち会いなしの場合、選べる時間帯が増えます</div>':'')+'</div>';
   html+='<div class="card"><div class="card-hd">📅 STEP 1｜日程を選択</div><div class="card-bd">'+
     buildCalendar("cust",state.custMonth,state.selDate,false)+
@@ -260,7 +260,7 @@ function buildCustomer(){
     html+='<div class="fg"><label class="fl">アパート・マンション名</label><input class="fi" id="fBuilding" placeholder="○○マンション 101号室" value="'+esc(f.building)+'"></div>';
     if(f.noAttend){
       html+='<div class="fg"><label class="fl">新しいご住所（転居先） <span>*</span></label><input class="fi" id="fNewAddr" placeholder="〒000-0000 ○○県○○市○○ 1-2-3" value="'+esc(f.newAddress)+'"></div>';
-      html+='<div class="fg"><div class="deposit-box"><p class="deposit-text">立ち会いなしで閉栓いたします。最終のご請求は、請求書の郵送またはWebでお送りします。<strong>閉栓日までにお支払いが確認でき次第、現金書留でお送りします。</strong></p></div>'+
+      html+='<div class="fg"><div class="deposit-box"><p class="deposit-text">立ち会いなしで閉栓いたします。最終のご請求は、請求書の郵送またはWebでお送りします。<strong>保証金をお預かりしている場合は、閉栓日までのお支払いが確認でき次第、保証金を現金書留でご返金します。</strong></p></div>'+
         '<label class="check-label '+(f.noAttendAgreed?"checked":"")+'"><input type="checkbox" id="fNaAgree" '+(f.noAttendAgreed?"checked":"")+'><div class="check-box">'+(f.noAttendAgreed?"✓":"")+'</div><span class="check-text">上記の内容に同意します</span></label></div>';
     }
     if(f.type!=="閉栓"){
@@ -308,7 +308,7 @@ function buildSuccess(){
     (f.notes?'<div class="sum-row"><span class="sum-l">備考</span><span class="sum-v">'+esc(f.notes)+'</span></div>':'')+
     (f.noAttend?'<div class="sum-row"><span class="sum-l">立ち会い</span><span class="sum-v">不要</span></div><div class="sum-row"><span class="sum-l">新しいご住所</span><span class="sum-v">'+esc(f.newAddress)+'</span></div>':'')+
     '</div>'+
-    (f.noAttend?'<div class="notice" style="background:#eff6ff;border-left:4px solid #1a3a5c;color:#1a3a5c;margin-top:12px;">🚪 立ち会いなしで閉栓いたします。最終のご請求は、請求書の郵送またはWebでお送りします。閉栓日までにお支払いが確認でき次第、現金書留でお送りします。</div>':'')+
+    (f.noAttend?'<div class="notice" style="background:#eff6ff;border-left:4px solid #1a3a5c;color:#1a3a5c;margin-top:12px;">🚪 立ち会いなしで閉栓いたします。最終のご請求は、請求書の郵送またはWebでお送りします。保証金をお預かりしている場合は、閉栓日までのお支払いが確認でき次第、保証金を現金書留でご返金します。</div>':'')+
     (f.type==="閉栓"&&!f.noAttend?'<div class="notice" style="background:#fff7e6;border-left:4px solid #f59e0b;color:#92400e;margin-top:12px;">⚠️ ガスの閉栓時に、お客様のお立合いが不要な場合がございます。<br>その場合は、当社よりご連絡いたします。</div>':'')+
     '<div class="notice grn">📞 変更・キャンセルはお電話にてご連絡ください。</div>'+
     '<div style="height:14px"></div><button class="btn btn-o" id="resetBtn">最初に戻る</button></div></div>';
