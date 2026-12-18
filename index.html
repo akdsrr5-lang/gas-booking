@@ -676,13 +676,15 @@ function applyBooked(d){
 function fetchBookedFromGAS(){
   // ログインから1時間はこの端末で合言葉を覚えておく
   var saved="";try{if(Date.now()-Number(localStorage.getItem("gasAdminPassAt")||0)>3600000){localStorage.removeItem("gasAdminPass");localStorage.removeItem("gasAdminPassAt");}saved=localStorage.getItem("gasAdminPass")||"";}catch(e){}
-  if(saved){adminLoad(saved).then(function(ok){if(ok){state.isAdmin=true;render();}else{try{localStorage.removeItem("gasAdminPass");}catch(e){}}});return;}
+  if(saved){adminLoad(saved).then(function(ok){if(ok){state.isAdmin=true;if(window.__fromPlatform)state.tab="admin";render();}else{try{localStorage.removeItem("gasAdminPass");}catch(e){}}});return;}
   fetch(GAS_URL+"?t="+Date.now())
     .then(function(r){return r.json();})
     .then(function(d){ if(d.status==="ok"&&d.booked) applyBooked(d); })
     .catch(function(e){console.log("GAS取得エラー",e);});
 }
 
+// プラットホームから開いたとき：URLの#k=の合言葉を受け取って保存し、URLからすぐ消す
+(function(){try{var m=location.hash.match(/(?:^#|&)k=([^&]*)/);if(!m)return;localStorage.setItem("gasAdminPass",decodeURIComponent(m[1]));localStorage.setItem("gasAdminPassAt",String(Date.now()));history.replaceState(null,"",location.pathname+location.search);window.__fromPlatform=true;}catch(e){}})();
 fetchBookedFromGAS();
 render();
 </script>
